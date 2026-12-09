@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5"><div class="card shadow-sm"><div class="card-body">
+  <h4 class="mb-3">Records Office Sign in</h4>
+  {% if form.errors %}<div class="alert alert-danger">Invalid username or password.</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <div class="mb-3"><label class="form-label">Username</label>{{ form.username }}</div>
+    <div class="mb-3"><label class="form-label">Password</label>{{ form.password }}</div>
+    <button class="btn btn-primary w-100">Sign in</button>
+  </form>
+</div></div></div></div>
+<script>document.querySelectorAll('input').forEach(i=>{if(i.type!=='hidden')i.classList.add('form-control')})</script>
+{% endblock %}

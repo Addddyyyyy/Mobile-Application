@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h3>Reports</h3><a class="btn btn-outline-primary" href="{% url 'reports-csv' %}">Export CSV</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Total</div><div class="fs-3">{{ s.total }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Completed (released)</div><div class="fs-3">{{ s.completed }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Rejected</div><div class="fs-3">{{ s.rejected }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Avg. turnaround (hours)</div><div class="fs-3">{{ s.avg_turnaround_hours|default:"-" }}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-header">Volume by document type</div>
+    <table class="table mb-0">{% for d in s.by_document_type %}<tr><td>{{ d.name }}</td><td class="text-end">{{ d.count }}</td></tr>{% empty %}<tr><td class="text-muted">No data</td></tr>{% endfor %}</table></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-header">Requests per month (last 6 months)</div>
+    <table class="table mb-0">{% for m in s.monthly %}<tr><td>{{ m.month }}</td><td class="text-end">{{ m.count }}</td></tr>{% empty %}<tr><td class="text-muted">No data</td></tr>{% endfor %}</table></div></div>
+</div>
+{% endblock %}

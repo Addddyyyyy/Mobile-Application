@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+backend/private_media/
+backend/staticfiles/
+backend/db.sqlite3
+venv/
+.venv/
+mobile/build/
+mobile/.dart_tool/
