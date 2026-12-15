@@ -169,6 +169,24 @@ Change/remove demo credentials before exposing any server outside the developmen
 
 The settings support SQLite when `DB_ENGINE=django.db.backends.sqlite3` is selected. It can be useful for a local smoke test if PostgreSQL is unavailable, but it does not satisfy the required PostgreSQL database evidence or PostgreSQL concurrency behavior. Switch back to PostgreSQL before integration testing and demonstration.
 
+### Deploy the backend to Vercel
+
+Vercel hosts the Django backend and web portal; the Flutter Android app is built and distributed separately. Import this repository into Vercel and set **Root Directory** to `backend` so Vercel finds `manage.py`, `requirements.txt`, and the Django WSGI entrypoint. Vercel detects Django and collects static assets during the build.
+
+Configure these Vercel environment variables for every environment you deploy:
+
+```dotenv
+DJANGO_SECRET_KEY=<a unique, randomly generated secret>
+DJANGO_DEBUG=0
+DJANGO_ALLOWED_HOSTS=.vercel.app,your-custom-domain.example
+CSRF_TRUSTED_ORIGINS=https://*.vercel.app,https://your-custom-domain.example
+DATABASE_URL=<PostgreSQL connection URL from a hosted database provider>
+```
+
+Use a hosted PostgreSQL service rather than SQLite or a database on localhost. Vercel's function filesystem is temporary, so uploaded attachments saved to local disk are not guaranteed to persist; configure a persistent file-storage service before relying on document uploads in production.
+
+After adding the environment variables, run `python manage.py migrate` from `backend/` against the hosted database before using the deployment. Set `CORS_ALLOWED_ORIGINS` to the web frontend's origin only if the Flutter web or another browser-based client calls this API; native Android requests do not use browser CORS.
+
 ## 5. Flutter and Android setup
 
 From the repository root:
