@@ -17,7 +17,19 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be configured when DEBUG is disabled.")
 
-default_hosts = "localhost,127.0.0.1,10.0.2.2" if DEBUG else ""
+vercel_hosts = [
+    host.strip()
+    for host in (
+        os.environ.get("VERCEL_URL", ""),
+        os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", ""),
+    )
+    if host.strip()
+]
+default_hosts = (
+    "localhost,127.0.0.1,10.0.2.2"
+    if DEBUG
+    else ",".join(vercel_hosts) or ".vercel.app"
+)
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", default_hosts).split(",")
@@ -247,6 +259,10 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
+if not CSRF_TRUSTED_ORIGINS and not DEBUG:
+    CSRF_TRUSTED_ORIGINS = [
+        f"https://{host}" for host in vercel_hosts
+    ] or ["https://*.vercel.app"]
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
